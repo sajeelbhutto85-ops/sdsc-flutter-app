@@ -430,6 +430,187 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+// ==================== SYMPTOM DATABASE & MATCHING ====================
+class Disease {
+  final String name;
+  final Map<String, int> symptoms;
+  final String medicines;
+  final String diet;
+  final String routine;
+
+  const Disease({
+    required this.name,
+    required this.symptoms,
+    required this.medicines,
+    required this.diet,
+    required this.routine,
+  });
+}
+
+const List<Disease> diseaseDatabase = [
+  Disease(
+    name: 'Suspected Dengue Fever',
+    symptoms: {'High Fever': 3, 'Fever': 1, 'Joint Pain': 3, 'Body Ache': 2, 'Headache': 2, 'Skin Rash': 2, 'Nausea': 1, 'Vomiting': 1, 'Fatigue': 1},
+    medicines: 'Paracetamol 500mg ONLY (strictly avoid Brufen/Aspirin), ORS',
+    diet: 'Papaya leaf extract, coconut water, fresh juices, high fluid intake',
+    routine: 'Get a CBC / platelet count test immediately and consult a physician',
+  ),
+  Disease(
+    name: 'Suspected Malaria',
+    symptoms: {'High Fever': 3, 'Chills': 3, 'Headache': 2, 'Nausea': 1, 'Vomiting': 1, 'Fatigue': 1, 'Body Ache': 1, 'Dizziness': 1},
+    medicines: 'Paracetamol for fever; antimalarial only as prescribed after a blood test',
+    diet: 'Light khichdi, boiled vegetables, plenty of water and ORS',
+    routine: 'Get a malaria parasite (MP) test, use mosquito nets, rest completely',
+  ),
+  Disease(
+    name: 'Typhoid Fever',
+    symptoms: {'Fever': 3, 'Stomach Pain': 2, 'Headache': 2, 'Loss of Appetite': 2, 'Constipation': 2, 'Fatigue': 1, 'Diarrhea': 1},
+    medicines: 'Paracetamol for fever; antibiotics only as prescribed by a doctor',
+    diet: 'Soft boiled food, rice, banana, yogurt; drink only boiled or filtered water',
+    routine: 'Get a Widal / blood culture test, take full rest, wash hands often',
+  ),
+  Disease(
+    name: 'Influenza (Flu)',
+    symptoms: {'Fever': 3, 'Body Ache': 3, 'Chills': 2, 'Cough': 2, 'Headache': 2, 'Fatigue': 2, 'Sore Throat': 1, 'Runny Nose': 1},
+    medicines: 'Paracetamol 500mg, Vitamin C, warm salt-water gargles',
+    diet: 'Chicken soup, warm herbal tea with honey, citrus fruits',
+    routine: 'Rest 3-4 days, stay warm, avoid contact with others',
+  ),
+  Disease(
+    name: 'COVID-19 (Suspected)',
+    symptoms: {'Dry Cough': 3, 'Loss of Taste/Smell': 3, 'Fever': 2, 'Fatigue': 2, 'Shortness of Breath': 2, 'Body Ache': 1, 'Sore Throat': 1, 'Headache': 1},
+    medicines: 'Paracetamol 500mg, Vitamin C and D, Zinc; consult a doctor if breathing worsens',
+    diet: 'Warm fluids, protein-rich meals, fruits, steamed vegetables',
+    routine: 'Isolate yourself, get tested, monitor oxygen level, rest well',
+  ),
+  Disease(
+    name: 'Common Cold',
+    symptoms: {'Runny Nose': 3, 'Sneezing': 3, 'Sore Throat': 2, 'Cough': 1, 'Headache': 1, 'Fatigue': 1},
+    medicines: 'Cetirizine 10mg, Panadol Cold, steam inhalation',
+    diet: 'Warm water, ginger tea, honey, vitamin C rich fruits',
+    routine: 'Steam inhalation twice daily, sleep 8 hours, avoid cold drinks',
+  ),
+  Disease(
+    name: 'Tonsillitis / Throat Infection',
+    symptoms: {'Sore Throat': 3, 'Fever': 2, 'Headache': 1, 'Body Ache': 1, 'Loss of Appetite': 1, 'Chills': 1},
+    medicines: 'Paracetamol, throat lozenges, warm salt-water gargles; antibiotics only if prescribed',
+    diet: 'Warm soups, soft food, lukewarm water, avoid cold and spicy items',
+    routine: 'Gargle 3-4 times daily, rest your voice, see an ENT doctor if it lasts 3+ days',
+  ),
+  Disease(
+    name: 'Bronchitis',
+    symptoms: {'Cough': 3, 'Chest Tightness': 2, 'Fatigue': 1, 'Wheezing': 1, 'Fever': 1, 'Shortness of Breath': 1, 'Sore Throat': 1},
+    medicines: 'Cough syrup (as advised), Paracetamol, steam inhalation',
+    diet: 'Warm fluids, honey with ginger, turmeric milk, avoid cold food',
+    routine: 'Avoid smoke and dust, steam twice daily, consult a doctor if cough lasts 2+ weeks',
+  ),
+  Disease(
+    name: 'Asthma Flare-up',
+    symptoms: {'Wheezing': 3, 'Shortness of Breath': 3, 'Chest Tightness': 3, 'Dry Cough': 2},
+    medicines: 'Use your prescribed inhaler (Salbutamol); seek urgent care if no relief',
+    diet: 'Warm water, vitamin C fruits, avoid cold drinks and known allergy foods',
+    routine: 'Stay away from dust and smoke, sit upright, see a doctor if breathing is difficult',
+  ),
+  Disease(
+    name: 'Allergic Rhinitis (Allergy)',
+    symptoms: {'Sneezing': 3, 'Itchy Eyes': 3, 'Runny Nose': 2, 'Skin Rash': 1, 'Headache': 1},
+    medicines: 'Cetirizine 10mg or Loratadine, saline nasal rinse',
+    diet: 'Warm water, honey, avoid known trigger foods, add vitamin C',
+    routine: 'Avoid dust and pollen, wash bedsheets weekly, wear a mask outdoors',
+  ),
+  Disease(
+    name: 'Food Poisoning',
+    symptoms: {'Vomiting': 3, 'Diarrhea': 3, 'Stomach Pain': 2, 'Nausea': 2, 'Fever': 1, 'Fatigue': 1},
+    medicines: 'ORS sachets, Zinc, Domperidone as advised; avoid anti-diarrheals without a doctor',
+    diet: 'Bananas, boiled rice, yogurt, toast; avoid spicy, oily and street food',
+    routine: 'Sip fluids frequently, rest, see a doctor if symptoms last over 2 days',
+  ),
+  Disease(
+    name: 'GERD / Acidity',
+    symptoms: {'Heartburn': 3, 'Stomach Pain': 2, 'Nausea': 1, 'Chest Tightness': 1, 'Dry Cough': 1, 'Sore Throat': 1},
+    medicines: 'Omeprazole 20mg (before breakfast), antacid syrup',
+    diet: 'Oatmeal, banana, boiled vegetables; avoid tea, coffee, spicy and fried food',
+    routine: 'Eat small meals, do not lie down for 2 hours after eating, raise your pillow',
+  ),
+  Disease(
+    name: 'Migraine',
+    symptoms: {'Headache': 3, 'Light Sensitivity': 3, 'Nausea': 2, 'Dizziness': 1, 'Vomiting': 1, 'Fatigue': 1},
+    medicines: 'Paracetamol or Ibuprofen 400mg (after meal) at onset; consult a doctor if frequent',
+    diet: 'Plenty of water, magnesium-rich foods like nuts and spinach, avoid caffeine and cheese',
+    routine: 'Rest in a dark quiet room, reduce screen time, keep a fixed sleep schedule',
+  ),
+  Disease(
+    name: 'Urinary Tract Infection (UTI)',
+    symptoms: {'Burning Urination': 3, 'Frequent Urination': 3, 'Back Pain': 2, 'Stomach Pain': 1, 'Fever': 1, 'Chills': 1},
+    medicines: 'Antibiotics only after a urine test and doctor prescription; Paracetamol for pain',
+    diet: 'Lots of water, cranberry juice, avoid caffeine and spicy food',
+    routine: 'Get a urine routine test (R/E), do not hold urine, maintain hygiene',
+  ),
+  Disease(
+    name: 'Dehydration',
+    symptoms: {'Dry Mouth': 3, 'Dizziness': 3, 'Fatigue': 2, 'Headache': 1, 'Constipation': 1},
+    medicines: 'ORS, electrolyte drinks',
+    diet: 'Water, coconut water, watermelon, cucumber, lemon water with salt',
+    routine: 'Drink 8-10 glasses of water daily, avoid direct sun, rest in a cool place',
+  ),
+  Disease(
+    name: 'Anemia (Iron Deficiency)',
+    symptoms: {'Pale Skin': 3, 'Fatigue': 3, 'Dizziness': 2, 'Shortness of Breath': 1, 'Headache': 1},
+    medicines: 'Iron and Folic Acid supplements, Vitamin B12 (after a CBC test and doctor advice)',
+    diet: 'Spinach, red meat, liver, lentils, dates, pomegranate, with vitamin C',
+    routine: 'Get a CBC and ferritin test, avoid tea right after meals, sleep well',
+  ),
+];
+
+Map<String, String> findBestMatch(Set<String> selected) {
+  Disease? best;
+  double bestScore = 0;
+
+  for (final d in diseaseDatabase) {
+    int total = 0;
+    int matchedWeight = 0;
+    int matchedCount = 0;
+
+    d.symptoms.forEach((symptom, weight) {
+      total += weight;
+      if (selected.contains(symptom)) {
+        matchedWeight += weight;
+        matchedCount++;
+      }
+    });
+
+    if (matchedCount == 0) continue;
+
+    final coverage = matchedWeight / total;
+    final precision = matchedCount / selected.length;
+    final score = (coverage * 0.6) + (precision * 0.4);
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = d;
+    }
+  }
+
+  if (best == null) {
+    return {
+      'disease': 'No Clear Match',
+      'confidence': '0%',
+      'medicines': 'No specific medicine suggested',
+      'diet': 'Balanced diet and plenty of water',
+      'routine': 'Rest well and consult a doctor if symptoms continue',
+    };
+  }
+
+  final percent = (bestScore * 100).round().clamp(5, 98);
+  return {
+    'disease': best.name,
+    'confidence': '$percent%',
+    'medicines': best.medicines,
+    'diet': best.diet,
+    'routine': best.routine,
+  };
+}
+
 // ==================== 3. SYMPTOM CHECKER TAB ====================
 class SymptomCheckerTab extends StatefulWidget {
   const SymptomCheckerTab({super.key});
@@ -440,9 +621,12 @@ class SymptomCheckerTab extends StatefulWidget {
 
 class _SymptomCheckerTabState extends State<SymptomCheckerTab> {
   final List<String> allSymptoms = [
-    'Fever', 'Cough', 'Headache', 'Fatigue', 'Sore Throat',
-    'Body Ache', 'Nausea', 'Stomach Pain', 'Dizziness', 'Runny Nose',
-    'Chills', 'Shortness of Breath', 'Skin Rash', 'Joint Pain'
+    'Fever', 'High Fever', 'Chills', 'Cough', 'Dry Cough', 'Sore Throat',
+    'Runny Nose', 'Sneezing', 'Headache', 'Fatigue', 'Body Ache', 'Joint Pain',
+    'Nausea', 'Vomiting', 'Diarrhea', 'Constipation', 'Stomach Pain', 'Heartburn',
+    'Loss of Appetite', 'Dizziness', 'Shortness of Breath', 'Chest Tightness', 'Wheezing',
+    'Skin Rash', 'Itchy Eyes', 'Light Sensitivity', 'Pale Skin', 'Dry Mouth',
+    'Burning Urination', 'Frequent Urination', 'Back Pain', 'Loss of Taste/Smell'
   ];
 
   final Set<String> selectedSymptoms = {};
@@ -461,37 +645,12 @@ class _SymptomCheckerTabState extends State<SymptomCheckerTab> {
       return;
     }
 
-    String disease = 'General Viral Infection';
-    String confidence = '82%';
-    String medicines = 'Paracetamol 500mg (for fever/pain), Vitamin C, ORS';
-    String diet = 'Warm fluids, chicken soup, khichdi, avoid cold/oily food';
-    String routine = 'Complete bed rest for 2-3 days, monitor temperature every 6 hours';
-
-    if (selectedSymptoms.contains('Fever') && selectedSymptoms.contains('Joint Pain')) {
-      disease = 'Suspected Dengue / Viral Fever';
-      confidence = '89%';
-      medicines = 'Paracetamol 500mg ONLY (Strictly avoid Brufen/Aspirin)';
-      diet = 'Papaya leaf extract, fresh juices, coconut water, high fluid intake';
-      routine = 'Get CBC Blood Test immediately, consult a physician';
-    } else if (selectedSymptoms.contains('Sore Throat') && selectedSymptoms.contains('Runny Nose')) {
-      disease = 'Upper Respiratory Tract Infection (Flu)';
-      confidence = '91%';
-      medicines = 'Cetirizine 10mg, Panadol, Warm salt-water gargles';
-      diet = 'Herbal tea with honey, warm water, soft meals';
-      routine = 'Steam inhalation twice daily, rest well';
-    } else if (selectedSymptoms.contains('Stomach Pain') && selectedSymptoms.contains('Nausea')) {
-      disease = 'Acute Gastritis / Food Poisoning';
-      confidence = '86%';
-      medicines = 'Omeprazole 20mg (before breakfast), ORS sachets';
-      diet = 'Bananas, boiled rice, yogurt, avoid spicy & junk food';
-      routine = 'Small frequent meals, stay hydrated';
-    } else if (selectedSymptoms.contains('Headache') && selectedSymptoms.contains('Dizziness')) {
-      disease = 'Dehydration / Tension Headache';
-      confidence = '84%';
-      medicines = 'Ibuprofen 400mg (after meal), Electrolytes';
-      diet = 'Plenty of water, fresh fruits, balanced meals';
-      routine = 'Reduce screen time, 7-8 hours of uninterrupted sleep';
-    }
+    final result = findBestMatch(selectedSymptoms);
+    final String disease = result['disease']!;
+    final String confidence = result['confidence']!;
+    final String medicines = result['medicines']!;
+    final String diet = result['diet']!;
+    final String routine = result['routine']!;
 
     setState(() {
       analysisResult = {
